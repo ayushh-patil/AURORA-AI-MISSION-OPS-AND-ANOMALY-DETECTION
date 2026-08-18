@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: astra-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: astra-db
+          property: connectionString
+
+databases:
+  - name: astra-db
+    plan: free
+    region: oregon

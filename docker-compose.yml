@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  database:
+    image: postgres:16-alpine
+    container_name: astra-database
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-astra_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-astra_password}
+      POSTGRES_DB: ${POSTGRES_DB:-astra_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-astra_user} -d ${POSTGRES_DB:-astra_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: ./backend/Dockerfile
+    container_name: astra-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-astra_user}:${POSTGRES_PASSWORD:-astra_password}@database:5432/${POSTGRES_DB:-astra_db}
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app/backend
+      - ./simulation:/app/simulation
+      - ./ml:/app/ml
+
+  frontend:
+    build:
+      context: .
+      dockerfile: ./frontend/Dockerfile
+    container_name: astra-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_BACKEND_URL=http://localhost:8000
+      - VITE_WS_URL=ws://localhost:8000/api/ws/telemetry
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

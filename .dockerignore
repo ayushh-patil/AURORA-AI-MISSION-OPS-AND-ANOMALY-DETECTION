@@ -1,0 +1,30 @@
+# Python
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.Python
+**/venv
+**/venv_astra
+**/.env
+**/.pytest_cache
+**/*.egg-info
+
+# Node / Frontend
+frontend/node_modules
+frontend/dist
+**/.npm
+
+# Git
+.git
+.gitignore
+
+# Docker
+**/Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Misc
+**/*.log
+**/README.md
+docs/
